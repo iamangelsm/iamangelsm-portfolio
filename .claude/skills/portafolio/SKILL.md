@@ -16,9 +16,11 @@ description: Brief del portafolio personal (objetivo, secciones, reglas de conte
 ## Contenido
 - No inventar experiencia, métricas, clientes ni testimonios. Si falta un dato, pedirlo o dejar `TODO:` visible.
 - No publicar código, capturas ni datos de proyectos privados o de clientes sin confirmación.
-- No publicar teléfono ni dirección; el correo solo si la persona lo confirma.
+- Autorizado nombrar a los clientes: Alertandote, GS1, Monopolio y Coppel.
+- No publicar teléfono ni dirección. Correo de contacto: hola@iamangelsm.me (alias: hi@iamangelsm.me).
 
 ## Diseño
+- Paleta: solo blancos, grises y negro; aspecto sofisticado. Sin colores de acento.
 - Dirección visual: usar la skill `frontend-design:frontend-design`.
 - Paletas, tipografías y patrones UX: usar las skills de `ui-ux-pro-max`.
 - Los proyectos son lo principal; las animaciones no deben competir con ellos.
