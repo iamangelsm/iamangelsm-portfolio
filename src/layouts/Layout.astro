@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '@fontsource/jersey-15';
 import '@fontsource-variable/roboto-slab';
 import Icon from '../components/Icon.astro';
+import logo from '../assets/logo.svg?raw';
 import { getCv, pagePath, sectionIds, type Lang, type SectionId, type View } from '../data/cv';
 
 interface Props { lang: Lang; view: View; section?: SectionId }
@@ -30,7 +31,11 @@ const canonical = url(pagePath(lang, view, section));
   <link rel="canonical" href={canonical} />
   <link rel="alternate" hreflang="en" href={url(pagePath('en', view, section))} />
   <link rel="alternate" hreflang="es" href={url(pagePath('es', view, section))} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
@@ -93,6 +98,7 @@ const canonical = url(pagePath(lang, view, section));
 <body class:list={{ ext: view === 'extended' }}>
   <main class:list={{ home }}>
     <div class="tools">
+      <a class="logo" href={pagePath(lang, 'extended')} aria-label={t('a.sm, home', 'a.sm, inicio')}><Fragment set:html={logo} /></a>
       <div class="views" role="group" aria-label={t('Detail level', 'Nivel de detalle')}>
         <a href={pagePath(lang, 'extended', section)} aria-current={view === 'extended' ? 'page' : undefined}>{t('Extended', 'Extendido')}</a>
         <a href={pagePath(lang, 'simple', section)} aria-current={view === 'simple' ? 'page' : undefined}>Simple</a>
@@ -162,6 +168,8 @@ const canonical = url(pagePath(lang, view, section));
   a { color: inherit; text-underline-offset: .25em; }
   :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem; margin-bottom: 1.5rem; font-size: .9rem; }
+  .logo { display: flex; color: var(--fill); }
+  .logo svg { height: 1.5rem; width: auto; aspect-ratio: 1650 / 417; }
   .prefs { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
   .views { display: flex; border: 1px solid var(--edge); border-radius: 99px; padding: 2px; background: var(--surface); }
   .views a { padding: .15rem .8rem; border-radius: 99px; text-decoration: none; }
