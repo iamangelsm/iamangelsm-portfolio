@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from './Section.astro';
+import type { Lang, SectionId } from '../data/cv';
+
+// Without `section` this is the home screen.
+interface Props { lang: Lang; section?: SectionId }
+const { lang, section } = Astro.props;
+---
+<Layout lang={lang} view="extended" section={section}>
+  {section && <Section lang={lang} id={section} level={1} previews />}
+</Layout>

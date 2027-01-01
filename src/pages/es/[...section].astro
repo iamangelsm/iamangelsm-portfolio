@@ -1,0 +1,7 @@
+---
+import CvExtended from '../../components/CvExtended.astro';
+import { sectionIds } from '../../data/cv';
+
+export const getStaticPaths = () => [undefined, ...sectionIds].map((section) => ({ params: { section } }));
+---
+<CvExtended lang="es" section={Astro.params.section as (typeof sectionIds)[number] | undefined} />

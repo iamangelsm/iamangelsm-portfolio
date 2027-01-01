@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+import Preview from './Preview.astro';
+import TechList from './TechList.astro';
+import { certifications, getCv, type Lang, type SectionId } from '../data/cv';
+
+interface Props { lang: Lang; id: SectionId; level: 1 | 2; previews?: boolean }
+const { lang, id, level, previews } = Astro.props;
+const { t, jobs, projects, personalProjects, titles, skills, extraSkills, softSkills } = getCv(lang);
+const Title = `h${level}`;
+const Item = `h${level + 1}`;
+const Sub = `h${level + 2}`;
+const Second = 'h2'; // certifications shares the education page, which already has its h1
+---
+<section id={id}>
+  <Title class="title"><Icon name={id} /><span>{titles[id]}</span></Title>
+
+  {id === 'experience' && (
+    <div>
+      {jobs.map((j) => (
+        <article>
+          <div class="head"><Item>{j.role}, {j.company}</Item><span>{j.when}</span></div>
+          <ul class="bullets">{j.details.map((d) => <li>{d}</li>)}</ul>
+          {projects.some((p) => p.via === j.company) && (
+            <ul class="cards">
+              {projects.filter((p) => p.via === j.company).map((p) => (
+                <li>
+                  <Sub class="name">{p.name}</Sub>
+                  {previews && p.preview && <Preview {...p.preview} url={p.url} />}
+                  <p>{p.what}</p>
+                  <TechList list={p.stack} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  )}
+
+  {id === 'projects' && (
+    <div>
+      {personalProjects.length === 0
+        ? <p class="muted">{t('TODO: add personal projects (name, what it does, technologies and link).', 'TODO: agregar proyectos personales (nombre, qué hace, tecnologías y enlace).')}</p>
+        : (
+          <ul class="cards">
+            {personalProjects.map((p) => (
+              <li>
+                <Item class="name">{p.url ? <a class="with-icon" href={p.url}>{p.name}<Icon name="external" /></a> : p.name}</Item>
+                {previews && p.preview && <Preview {...p.preview} url={p.url} />}
+                <p>{p.what}</p>
+                <TechList list={p.stack} />
+              </li>
+            ))}
+          </ul>
+        )}
+    </div>
+  )}
+
+  {id === 'skills' && (
+    <dl>
+      {Object.entries({ ...skills, ...extraSkills }).map(([k, v]) => <div><dt>{k}</dt><dd><TechList list={v} /></dd></div>)}
+      <div><dt>{t('Soft Skills', 'Habilidades Blandas')}</dt><dd><ul class="pills">{softSkills.map((k) => <li>{k}</li>)}</ul></dd></div>
+    </dl>
+  )}
+
+  {id === 'education' && (
+    <div>
+      <p>{t('Bachelor’s degree in Computer Systems, Durango Institute of Technology', 'Ingeniería en Sistemas Computacionales, Instituto Tecnológico de Durango')}</p>
+      <p class="muted">{t('Spanish (native), English (B2)', 'Español (nativo), inglés (B2)')}</p>
+    </div>
+  )}
+</section>
+
+{id === 'education' && certifications.length > 0 && (
+  <section>
+    <Second class="title"><Icon name="awards" /><span>{t('Certifications', 'Certificados')}</span></Second>
+    <div>
+      {certifications.map((c) => (
+        <article>
+          <div class="head"><h3>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</h3><span>{c.issuer}, {c.year}</span></div>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .title { font: 400 2.25rem/1 'Jersey 15', system-ui, sans-serif; text-transform: uppercase; margin-bottom: 1.25rem; overflow-wrap: anywhere; display: flex; align-items: center; align-self: start; gap: .5rem; }
+  /* the label column is narrow on desktop, so the icon sits above the title */
+  @media (min-width: 64rem) { .title { flex-direction: column; align-items: flex-start; } }
+  .bullets { padding-left: 1.1rem; }
+  .bullets li + li { margin-top: .4rem; }
+  .cards { display: grid; gap: .75rem; list-style: none; }
+  .bullets + .cards { margin-top: 1rem; }
+  .cards > li { border: 1px solid var(--edge); border-radius: 10px; padding: 1rem 1.25rem 1.25rem; background: var(--surface); }
+  .name { font: 400 1.75rem/1.1 'Jersey 15', system-ui, sans-serif; margin-bottom: .25rem; }
+  .cards p { margin-bottom: .75rem; }
+  dd { margin-top: .35rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; font-size: .85rem; }
+  .pills li { border: 1px solid var(--edge); border-radius: 99px; padding: .15rem .75rem; background: var(--surface); }
+  dl > div + div { margin-top: 1.25rem; }
+  @media print { .cards > li { break-inside: avoid; } }
+</style>

@@ -1,0 +1,14 @@
+---
+interface Props { src: string; alt: string; url?: string }
+const { src, alt, url } = Astro.props;
+const Wrapper = url ? 'a' : 'div';
+---
+<Wrapper class="preview" href={url}>
+  <img src={src} alt={alt} width="1280" height="800" loading="lazy" decoding="async" />
+</Wrapper>
+
+<style>
+  .preview { display: block; margin-block: .5rem .75rem; }
+  /* the screenshot is almost white: dimmed, much more on the dark theme */
+  img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; opacity: .88; filter: brightness(var(--dim)); }
+</style>

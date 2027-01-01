@@ -1,0 +1,35 @@
+---
+import {
+  siClaude, siDocker, siExpress, siFastapi, siFigma, siGit, siGo, siGraphql, siMongodb, siNestjs, siNextdotjs, siNodedotjs,
+  siPnpm, siPostgresql, siPrisma, siPulumi, siRedis, siPytest, siPython, siRabbitmq, siReact, siRedux, siSequelize, siServerless, siSonarqubeserver,
+  siStripe, siStyledcomponents, siTailwindcss, siTurborepo, siTypeorm, siTypescript, siVite, siVitest, siVuedotjs, siWebpack, siWhatsapp, siZod,
+} from 'simple-icons';
+
+// Technologies missing here (AWS, Azure, Vuex...) have no icon in the package and show as text.
+const icons: Record<string, { path: string }> = {
+  Docker: siDocker, Express: siExpress, FastAPI: siFastapi, Figma: siFigma, Git: siGit, Go: siGo, GraphQL: siGraphql,
+  MongoDB: siMongodb, NestJS: siNestjs, 'Next.js': siNextdotjs, 'Node.js': siNodedotjs, PostgreSQL: siPostgresql,
+  Prisma: siPrisma, Pytest: siPytest, Python: siPython, RabbitMQ: siRabbitmq, React: siReact, Redux: siRedux,
+  Sequelize: siSequelize, Serverless: siServerless, SonarQube: siSonarqubeserver, Stripe: siStripe,
+  'Styled Components': siStyledcomponents, Tailwind: siTailwindcss, TypeScript: siTypescript, Vue: siVuedotjs, Webpack: siWebpack,
+  Claude: siClaude, pnpm: siPnpm, Pulumi: siPulumi, Redis: siRedis, Turborepo: siTurborepo, TypeORM: siTypeorm,
+  Vite: siVite, Vitest: siVitest, WhatsApp: siWhatsapp, Zod: siZod,
+};
+
+interface Props { list: string }
+const names = Astro.props.list.split(', ').filter(Boolean);
+---
+<ul class="tech">
+  {names.map((name) => (
+    <li>
+      {icons[name] && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icons[name].path} /></svg>}
+      {name}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tech { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; font-size: .85rem; }
+  li { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: 6px; padding: .15rem .55rem; background: var(--surface); }
+  svg { width: 1em; height: 1em; flex: none; }
+</style>

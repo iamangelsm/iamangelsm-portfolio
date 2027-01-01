@@ -1,0 +1,249 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/jersey-15';
+import '@fontsource-variable/roboto-slab';
+import Icon from '../components/Icon.astro';
+import { getCv, pagePath, sectionIds, type Lang, type SectionId, type View } from '../data/cv';
+
+interface Props { lang: Lang; view: View; section?: SectionId }
+const { lang, view, section } = Astro.props;
+const { t, titles } = getCv(lang);
+const home = view === 'extended' && !section;
+const menu = [undefined, ...sectionIds].map((id) => ({ id, label: id ? titles[id] : t('Home', 'Inicio') }));
+
+const role = t('Senior Full Stack Developer', 'Desarrollador Full Stack Senior');
+const name = 'Jose Angel Sanchez Morales';
+const title = section ? `${titles[section]} | ${name}, ${role}` : `${name}, ${role}${view === 'simple' ? t(', Simple Version', ', Versión Simple') : ''}`;
+const description = t(
+  'Senior Full Stack Developer building web applications and serverless microservices with TypeScript, Node.js, React and AWS since 2019.',
+  'Desarrollador Full Stack Senior que crea aplicaciones web y microservicios serverless con TypeScript, Node.js, React y AWS desde 2019.');
+const email = t('hi@iamangelsm.me', 'hola@iamangelsm.me');
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = url(pagePath(lang, view, section));
+---
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="en" href={url(pagePath('en', view, section))} />
+  <link rel="alternate" hreflang="es" href={url(pagePath('es', view, section))} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <script is:inline>
+    // One script for every page: ClientRouter swaps the body without reloading, so listeners are
+    // delegated and registered once, and the theme is re-applied to each incoming document.
+    if (!window.syncUi) {
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      let theme = null;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      window.syncUi = (doc = document) => {
+        if (theme) doc.documentElement.dataset.theme = theme;
+        const button = doc.querySelector('#theme');
+        if (button) {
+          // The label names the theme the button switches to.
+          const to = (theme ? theme === 'dark' : system.matches) ? 'light' : 'dark';
+          button.dataset.to = to;
+          button.title = button.dataset[to];
+          button.setAttribute('aria-label', button.dataset[to]);
+          button.hidden = false;
+        }
+        const top = doc.querySelector('#top');
+        if (top) top.hidden = doc !== document || scrollY < 200;
+      };
+      let ride = 0;
+      const stopRide = () => cancelAnimationFrame(ride);
+      // Back to top is animated by hand because the owner wants it even when the browser reports
+      // reduced motion, which can turn off native smooth scroll.
+      const rideUp = () => {
+        const from = scrollY, start = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / 700);
+          const eased = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+          scrollTo({ top: from * (1 - eased), behavior: 'instant' });
+          if (p < 1) ride = requestAnimationFrame(step);
+        };
+        stopRide();
+        ride = requestAnimationFrame(step);
+      };
+      // Any input from the reader, or leaving the page, cancels the ride.
+      for (const type of ['wheel', 'touchstart', 'keydown']) addEventListener(type, stopRide, { passive: true });
+      document.addEventListener('astro:before-preparation', stopRide);
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#theme')) {
+          theme = document.querySelector('#theme').dataset.to;
+          try { localStorage.setItem('theme', theme); } catch {}
+          window.syncUi();
+        } else if (e.target.closest('#top')) rideUp();
+      });
+      addEventListener('scroll', () => window.syncUi(), { passive: true });
+      system.addEventListener('change', () => window.syncUi());
+      document.addEventListener('astro:before-swap', (e) => window.syncUi(e.newDocument));
+      document.addEventListener('astro:page-load', () => window.syncUi());
+    }
+    window.syncUi();
+  </script>
+  <ClientRouter />
+</head>
+<body class:list={{ ext: view === 'extended' }}>
+  <main class:list={{ home }}>
+    <div class="tools">
+      <div class="views" role="group" aria-label={t('Detail level', 'Nivel de detalle')}>
+        <a href={pagePath(lang, 'extended', section)} aria-current={view === 'extended' ? 'page' : undefined}>{t('Extended', 'Extendido')}</a>
+        <a href={pagePath(lang, 'simple', section)} aria-current={view === 'simple' ? 'page' : undefined}>Simple</a>
+      </div>
+      <div class="prefs">
+        <a href={pagePath(t('es', 'en') as Lang, view, section)} lang={t('es', 'en')} class="with-icon"><Icon name="language" />{t('Español', 'English')}</a>
+        <button type="button" id="theme" data-light={t('Switch to light theme', 'Cambiar a tema claro')} data-dark={t('Switch to dark theme', 'Cambiar a tema oscuro')} hidden><Icon name="sun" /><Icon name="moon" /></button>
+      </div>
+    </div>
+
+    <script is:inline>window.syncUi();</script>
+
+    <header>
+      {section ? <p class="brand"><a href={pagePath(lang, 'extended')}>{name}</a></p> : <h1>{name}</h1>}
+      {view === 'extended' && (
+        <nav aria-label={t('Sections', 'Secciones')}>
+          <ul>
+            {menu.map((m) => <li><a href={pagePath(lang, 'extended', m.id)} aria-current={m.id === section ? 'page' : undefined} class="with-icon"><Icon name={m.id ?? 'home'} />{m.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      {!section && (
+        <div class="intro">
+          <p class="role">{role}</p>
+          <p class="contact">
+            <a class="with-icon" href={`mailto:${email}`}><Icon name="mail" />{email}</a>
+            <a class="with-icon" href="https://github.com/iamangelsm"><Icon name="github" />github.com/iamangelsm</a>
+          </p>
+          <p class="cv"><a class="with-icon button" href={`/Jose-Angel-Sanchez-Morales-CV${t('', '-ES')}.pdf`} download><Icon name="download" />{t('Download CV (PDF)', 'Descargar CV (PDF)')}</a></p>
+          <p>{t('I build web applications and serverless microservices with TypeScript, Node.js, React and AWS, and help teams ship them well. I have been working as a developer since 2019.',
+            'Desarrollo aplicaciones web y microservicios serverless con TypeScript, Node.js, React y AWS, y ayudo a los equipos a entregarlos bien. Trabajo como desarrollador desde 2019.')}</p>
+        </div>
+      )}
+    </header>
+
+    <slot />
+
+    {section && (
+      <footer class="contact">
+        <a class="with-icon" href={`mailto:${email}`}><Icon name="mail" />{email}</a>
+        <a class="with-icon" href="https://github.com/iamangelsm"><Icon name="github" />github.com/iamangelsm</a>
+      </footer>
+    )}
+  </main>
+  <button type="button" id="top" aria-label={t('Back to top', 'Volver arriba')} title={t('Back to top', 'Volver arriba')} hidden><Icon name="up" /></button>
+</body>
+</html>
+
+<style is:global>
+  /* Neither theme uses pure black or white: softened text and fills so nothing glares, with lines
+     and secondary text still easy to see. --fill backs inverted controls, --rule the thick dividers. */
+  :root { color-scheme: light dark; --dim: .96;
+    --paper: light-dark(#f2f2f0, #181818); --surface: light-dark(#f8f8f7, #202020); --dot: light-dark(#d9d9d7, #262626);
+    --ink: light-dark(#28282a, #d6d6d4); --title: light-dark(#1c1c1e, #e4e4e2); --muted: light-dark(#545452, #a6a6a4);
+    --line: light-dark(#c4c4c2, #3a3a3a); --edge: light-dark(#868684, #565656); --rule: light-dark(#6e6e6c, #565656); --fill: light-dark(#38383a, #c4c4c2); }
+  :root[data-theme='light'] { color-scheme: light; }
+  :root[data-theme='dark'] { color-scheme: dark; --dim: .7; }
+  /* filters cannot use light-dark(), so the preview dimming follows the theme here */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dim: .7; } }
+  h1, h2, h3, h4, dt, .brand { color: var(--title); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper) radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 / 22px 22px; color: var(--ink); font: 1rem/1.65 'Roboto Slab Variable', Georgia, serif; }
+  /* max content width: sm, md (>= 48rem), lg (>= 64rem) */
+  main { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; padding-block: 2rem 3.5rem; --max: 36rem; }
+  @media (min-width: 48rem) { main { --max: 46rem; } }
+  @media (min-width: 64rem) { main { --max: 56rem; } }
+  a { color: inherit; text-underline-offset: .25em; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem; margin-bottom: 1.5rem; font-size: .9rem; }
+  .prefs { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+  .views { display: flex; border: 1px solid var(--edge); border-radius: 99px; padding: 2px; background: var(--surface); }
+  .views a { padding: .15rem .8rem; border-radius: 99px; text-decoration: none; }
+  .views a[aria-current] { background: var(--fill); color: var(--paper); }
+  .tools button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: inherit; background: none; border: 0; cursor: pointer; }
+  #theme svg { width: 1.35rem; height: 1.35rem; }
+  .tools button[hidden] { display: none; }
+  #theme[data-to='dark'] [data-icon='sun'], #theme[data-to='light'] [data-icon='moon'] { display: none; }
+  svg[data-icon] { width: 1.1em; height: 1.1em; flex: none; }
+  #top { position: fixed; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--paper); background: var(--fill); border: 1px solid var(--paper); border-radius: 50%; cursor: pointer; }
+  #top[hidden] { display: none; }
+  #top svg { width: 1.25rem; height: 1.25rem; }
+  .cv { margin-bottom: 1.25rem; }
+  .button { min-height: 2.5rem; padding: .35rem 1rem; border: 1px solid var(--edge); border-radius: 99px; background: var(--surface); text-decoration: none; }
+  .with-icon { display: inline-flex; align-items: center; gap: .4rem; }
+  h1 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; line-height: 1; }
+  h1 { font-size: clamp(2.75rem, 8vw, 4.5rem); }
+  h2, h3, h4 { font-size: 1.05rem; line-height: 1.4; }
+  .role { font-size: 1.25rem; margin-top: .5rem; }
+  .contact { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-block: .5rem 1.25rem; }
+  /* extended view: menu */
+  nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; list-style: none; }
+  nav a { display: inline-block; padding-block: .35rem; text-decoration: none; border-bottom: 3px solid transparent; }
+  nav a[aria-current] { border-bottom-color: var(--fill); font-weight: 700; }
+  .brand { font: 2rem/1.1 'Jersey 15', system-ui, sans-serif; margin-bottom: .75rem; }
+  .brand a { text-decoration: none; }
+  footer.contact { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  /* extended home: one full screen with name, menu and introduction */
+  .home { display: flex; flex-direction: column; min-height: 100svh; padding-block: 1rem 1.25rem; }
+  .home .tools { margin-bottom: .75rem; }
+  .home header { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; }
+  .home h1 { font-size: clamp(3rem, 14vw, 9rem); line-height: .9; }
+  .home nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; border-block: 2px solid var(--rule); padding-block: .5rem; }
+  .home nav a { font: 1.4rem/1.1 'Jersey 15', system-ui, sans-serif; padding-block: .45rem; }
+  .home .role { margin-top: 0; }
+  .home .contact { margin-bottom: .75rem; }
+  .home .cv { margin-bottom: .75rem; }
+  .intro { max-width: 38rem; }
+  @media (min-width: 48rem) { .home nav ul { display: flex; justify-content: space-between; } }
+  section { margin-top: 2.5rem; border-top: 2px solid var(--rule); padding-top: 1.5rem; }
+  article + article { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  @media (min-width: 64rem) { section { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 2rem; padding-top: 2rem; } }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; margin-bottom: .35rem; }
+  .head span, .muted { color: var(--muted); font-size: .95rem; }
+  dl > div + div { margin-top: .75rem; }
+  dt { font-weight: 700; }
+  /* page transitions, run by Astro's ClientRouter. It turns them off under reduced motion, but the
+     owner's browser reports that and still wants to see them: short plain fade, no movement. */
+  .tools { view-transition-name: tools; }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes rise { from { translate: 0 14px; } }
+  ::view-transition-old(root) { animation: 180ms ease both fade-out; }
+  ::view-transition-new(root) { animation: 320ms ease both fade-in, 320ms ease both rise; }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) { animation: none !important; }
+    ::view-transition-old(root) { animation: 200ms ease both fade-out !important; }
+    ::view-transition-new(root) { animation: 200ms ease both fade-in !important; }
+  }
+  /* hover, extended view only: colour and outline changes, nothing that moves the layout */
+  @media (hover: hover) {
+    body.ext :is(a, button, img, .cards > li, .tech li, .pills li) { transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, opacity .15s; }
+    body.ext a:hover { text-decoration-thickness: 2px; }
+    body.ext nav a:not([aria-current]):hover { border-bottom-color: var(--muted); }
+    body.ext .views a:not([aria-current]):hover, body.ext .tools button:hover { background: var(--line); }
+    body.ext .tools button:hover { border-radius: 50%; }
+    body.ext #top:hover { background: var(--paper); color: var(--ink); border-color: var(--fill); }
+    body.ext .cards > li:hover { border-color: var(--fill); box-shadow: 0 0 0 1px var(--fill); }
+    body.ext .preview:hover img { opacity: 1; filter: none; border-color: var(--fill); }
+    body.ext :is(.tech, .pills) li:hover { border-color: var(--fill); }
+  }
+  /* download button, both views */
+  @media (hover: hover) {
+    .button { transition: color .15s, background-color .15s, border-color .15s; }
+    .button:hover { background: var(--fill); color: var(--paper); border-color: var(--fill); }
+  }
+  .button:focus-visible { background: var(--fill); color: var(--paper); border-color: var(--fill); }
+  /* the same cues for keyboard users */
+  body.ext nav a:not([aria-current]):focus-visible { border-bottom-color: var(--muted); }
+  body.ext .views a:not([aria-current]):focus-visible, body.ext .tools button:focus-visible { background: var(--line); }
+  body.ext #top:focus-visible { background: var(--paper); color: var(--ink); border-color: var(--fill); }
+  body.ext .cards > li:focus-within { border-color: var(--fill); box-shadow: 0 0 0 1px var(--fill); }
+  body.ext .preview:focus-visible img { opacity: 1; filter: none; border-color: var(--fill); }
+  @media print { :root { color-scheme: light !important; } body { background: none; } main { padding-block: 0; } .tools, nav, .cv, #top { display: none !important; } article { break-inside: avoid; } section { border: 0; padding: 0; } }
+</style>

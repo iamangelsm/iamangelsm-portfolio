@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from './Section.astro';
+import { sectionIds, type Lang } from '../data/cv';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Layout lang={lang} view="simple">
+  {sectionIds.map((id) => <Section lang={lang} id={id} level={2} />)}
+</Layout>

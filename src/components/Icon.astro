@@ -1,0 +1,16 @@
+---
+// Interface icons from lucide-static, inlined at build. Decorative: the text or label next to them names them.
+import { ArrowUp, Award, Briefcase, Download, ExternalLink, FolderCode, GraduationCap, House, Languages, Mail, Moon, Sun, Wrench } from 'lucide-static';
+import { siGithub } from 'simple-icons';
+
+const icons = {
+  awards: Award, up: ArrowUp, download: Download, experience: Briefcase, external: ExternalLink, projects: FolderCode, education: GraduationCap,
+  home: House, language: Languages, mail: Mail, moon: Moon, sun: Sun, skills: Wrench,
+  github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${siGithub.path}"/></svg>`,
+};
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName }
+const { name } = Astro.props;
+---
+<Fragment set:html={icons[name].replace('<svg', `<svg aria-hidden="true" data-icon="${name}"`)} />
