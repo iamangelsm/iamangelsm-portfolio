@@ -1,35 +1,42 @@
 ---
-import {
-  siClaude, siDocker, siExpress, siFastapi, siFigma, siGit, siGo, siGraphql, siMongodb, siNestjs, siNextdotjs, siNodedotjs,
-  siPnpm, siPostgresql, siPrisma, siPulumi, siRedis, siPytest, siPython, siRabbitmq, siReact, siRedux, siSequelize, siServerless, siSonarqubeserver,
-  siStripe, siStyledcomponents, siTailwindcss, siTurborepo, siTypeorm, siTypescript, siVite, siVitest, siVuedotjs, siWebpack, siWhatsapp, siZod,
-} from 'simple-icons';
-
-// Technologies missing here (AWS, Azure, Vuex...) have no icon in the package and show as text.
-const icons: Record<string, { path: string }> = {
-  Docker: siDocker, Express: siExpress, FastAPI: siFastapi, Figma: siFigma, Git: siGit, Go: siGo, GraphQL: siGraphql,
-  MongoDB: siMongodb, NestJS: siNestjs, 'Next.js': siNextdotjs, 'Node.js': siNodedotjs, PostgreSQL: siPostgresql,
-  Prisma: siPrisma, Pytest: siPytest, Python: siPython, RabbitMQ: siRabbitmq, React: siReact, Redux: siRedux,
-  Sequelize: siSequelize, Serverless: siServerless, SonarQube: siSonarqubeserver, Stripe: siStripe,
-  'Styled Components': siStyledcomponents, Tailwind: siTailwindcss, TypeScript: siTypescript, Vue: siVuedotjs, Webpack: siWebpack,
-  Claude: siClaude, pnpm: siPnpm, Pulumi: siPulumi, Redis: siRedis, Turborepo: siTurborepo, TypeORM: siTypeorm,
-  Vite: siVite, Vitest: siVitest, WhatsApp: siWhatsapp, Zod: siZod,
+import sprite from 'devicons/sprite?raw';
+// Symbol ids in the devicons sprite (devicons.io), in their original colors. Names missing here show as text only.
+const devicons: Record<string, string> = {
+  'Amazon Bedrock': 'aws-bedrock-icon', 'API Gateway': 'aws-api-gateway', AWS: 'aws', 'AWS Lambda': 'aws-lambda', Azure: 'microsoft-azure',
+  Claude: 'claude-icon', 'Claude Code': 'claude-icon', CloudWatch: 'aws-cloudwatch', Cognito: 'aws-cognito', Docker: 'docker-icon', DynamoDB: 'aws-dynamodb',
+  EventBridge: 'aws-eventbridge', FastAPI: 'fastapi-icon', Figma: 'figma', Git: 'git-icon', 'GitHub Actions': 'github-actions', Playwright: 'playwright', GraphQL: 'graphql', Lambda: 'aws-lambda',
+  MongoDB: 'mongodb-icon', NestJS: 'nestjs', 'Node.js': 'nodejs-icon', PostgreSQL: 'postgresql', Prisma: 'prisma', Pulumi: 'pulumi-icon',
+  Python: 'python', RabbitMQ: 'rabbitmq-icon', React: 'react', Redis: 'redis-icon', Redux: 'redux', S3: 'aws-s3', Sequelize: 'sequelize',
+  Serverless: 'serverless', SNS: 'aws-sns', SQS: 'aws-sqs', Tailwind: 'tailwind-icon', Turborepo: 'turborepo-icon', TypeORM: 'typeorm',
+  TypeScript: 'typescript-icon', Vite: 'vite', Vitest: 'vitest', Vue: 'vue', Webpack: 'webpack', WhatsApp: 'whatsapp-icon', Zod: 'zod',
+  Express: 'express', Go: 'go', 'Next.js': 'nextjs-icon', pnpm: 'pnpm', SonarQube: 'sonarqube', Stripe: 'stripe', 'Styled Components': 'styled-components',
 };
+function icon(name: string) {
+  const id = devicons[name];
+  if (!id) return;
+  const symbol = sprite.match(new RegExp(`<symbol([^>]*\\sid="${id}"[^>]*)>([\\s\\S]*?)</symbol>`));
+  if (!symbol) throw new Error(`devicons: no symbol "${id}"`);
+  return { viewBox: symbol[1].match(/viewBox="([^"]+)"/)![1], body: symbol[2] };
+}
 
 interface Props { list: string }
 const names = Astro.props.list.split(', ').filter(Boolean);
 ---
 <ul class="tech">
-  {names.map((name) => (
-    <li>
-      {icons[name] && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icons[name].path} /></svg>}
-      {name}
-    </li>
-  ))}
+  {names.map((name) => {
+    const i = icon(name);
+    return (
+      <li>
+        {i && <svg viewBox={i.viewBox} fill="none" aria-hidden="true" set:html={i.body} />}
+        {name}
+      </li>
+    );
+  })}
 </ul>
 
 <style>
   .tech { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; font-size: .85rem; }
   li { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: 6px; padding: .15rem .55rem; background: var(--surface); }
-  svg { width: 1em; height: 1em; flex: none; }
+  /* Several brands are black: a light tile keeps them visible in the dark theme without recoloring them. */
+  svg { width: 1.2em; height: 1.2em; flex: none; box-sizing: border-box; padding: 1px; border-radius: 3px; color: #1c1c1e; background: light-dark(transparent, #e4e4e2); }
 </style>

@@ -66,9 +66,10 @@ Ago 2019 a ene 2021
 
 - **Backend:** Node.js, TypeScript, NestJS, Express, Python, FastAPI, Go, GraphQL, WebSockets
 - **Frontend:** React, Next.js, Vue, Redux, Vuex, Tailwind, Styled Components, Webpack, Figma
-- **Nube y Mensajería:** AWS, AWS SAM, Serverless, Azure, Docker, RabbitMQ, Stripe
+- **Nube y Mensajería:** AWS, AWS SAM, Serverless, Azure, Docker, Pulumi, RabbitMQ, Stripe
 - **Datos:** PostgreSQL, MongoDB, DynamoDB, Prisma, Sequelize
-- **Pruebas y Herramientas:** Git, Pytest, SonarQube
+- **Desarrollo con IA:** Claude, Claude Code, Amazon Bedrock, agentes de IA, Agent Skills, desarrollo asistido con IA
+- **Pruebas y Herramientas:** Git, GitHub Actions, Playwright, Pytest, SonarQube
 - **Habilidades Blandas:** trabajo en equipo, aprendizaje rápido, pensamiento pragmático, resolución de problemas, adaptabilidad
 
 ## Educación

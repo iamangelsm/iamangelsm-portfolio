@@ -13,7 +13,7 @@ description: Brief del portafolio personal (objetivo, secciones, reglas de conte
 - Vista extendida (`/`, `/es/`, más `/experience/`, `/projects/`, `/skills/`, `/education/`): la portada llena la pantalla con nombre, menú e introducción; cada sección (`experience`, `projects`, `skills`, `education` con certificados) es su propia página Astro; los enlaces funcionan sin JS.
 - Proyectos laborales (GS1, Alertandote, Monopolio, Coppel): dentro de su empleo en Experiencia, sin repetirlos en viñetas.
 - Proyectos personales: sección propia (`personalProjects` en `src/data/cv.ts`); sin datos se muestra un `TODO:`. No inventarlos ni deducirlos de carpetas o repositorios.
-- Cada proyecto: qué hace, rol propio, stack (con iconos de `simple-icons` y siempre el nombre), resultado y enlace cuando existan.
+- Cada proyecto: qué hace, rol propio, stack (con iconos de `devicons` y siempre el nombre), resultado y enlace cuando existan.
 - Previews solo en la vista extendida (campo `preview`, imagen en `public/previews/`, escala de grises). Solo de páginas públicas propias; los proyectos laborales van sin captura hasta tener permiso.
 - Los selectores de idioma y de Simple/Extendido llevan a la vista equivalente; el tema persiste.
 
@@ -28,7 +28,8 @@ description: Brief del portafolio personal (objetivo, secciones, reglas de conte
 
 ## Diseño
 - Paleta: solo blancos, grises y negro; aspecto sofisticado. Sin colores de acento.
-- Iconos monocromos incrustados en build: `simple-icons` para marcas y `lucide-static` para la interfaz. Siempre junto a texto, salvo el botón de tema (solo icono, con `aria-label` y `title`).
+- Iconos monocromos incrustados en build: `simple-icons` para el de GitHub del contacto y `lucide-static` para la interfaz. Siempre junto a texto, salvo el botón de tema (solo icono, con `aria-label` y `title`).
+- Excepción pedida por el dueño: los iconos de tecnologías van con sus colores originales, del paquete `devicons` (devicons.io), incrustados en build; sin recolorear la marca (en tema oscuro llevan un fondo claro). Si devicons no tiene el icono, solo texto.
 - Dirección visual: usar la skill `frontend-design:frontend-design`.
 - Paletas, tipografías y patrones UX: usar las skills de `ui-ux-pro-max`.
 - Sin animaciones, con estas excepciones pedidas por el dueño: transición entre páginas sin recarga (`ClientRouter` de `astro:transitions`; los scripts van una sola vez en el `head` con eventos delegados; con `prefers-reduced-motion` queda un fundido corto sin desplazamiento, no se desactiva), hover en la vista extendida y en el botón de descargar CV de ambas vistas (solo `@media (hover: hover)`, con equivalente en foco) y el botón de volver arriba.

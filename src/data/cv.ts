@@ -113,11 +113,12 @@ export function getCv(lang: Lang) {
   const skills = {
     Backend: 'Node.js, TypeScript, NestJS, Express, Python, FastAPI, Go, GraphQL, WebSockets',
     Frontend: 'React, Next.js, Vue, Redux, Vuex, Tailwind, Styled Components, Webpack, Figma',
-    [t('Cloud and Messaging', 'Nube y Mensajería')]: 'AWS, AWS SAM, Serverless, Azure, Docker, RabbitMQ, Stripe',
+    [t('Cloud and Messaging', 'Nube y Mensajería')]: 'AWS, AWS SAM, Serverless, Azure, Docker, Pulumi, RabbitMQ, Stripe',
     [t('Data', 'Datos')]: 'PostgreSQL, MongoDB, DynamoDB, Prisma, Sequelize',
+    [t('AI Development', 'Desarrollo con IA')]: t('Claude, Claude Code, Amazon Bedrock, AI Agents, Agent Skills, AI-Assisted Development', 'Claude, Claude Code, Amazon Bedrock, Agentes de IA, Agent Skills, Desarrollo Asistido con IA'),
   };
 
-  const extraSkills = { [t('Testing and Tools', 'Pruebas y Herramientas')]: 'Git, Pytest, SonarQube' };
+  const extraSkills = { [t('Testing and Tools', 'Pruebas y Herramientas')]: 'Git, GitHub Actions, Playwright, Pytest, SonarQube' };
 
   const softSkills = [
     t('Team player', 'Trabajo en equipo'), t('Fast learner', 'Aprendizaje rápido'), t('Pragmatic thinking', 'Pensamiento pragmático'),

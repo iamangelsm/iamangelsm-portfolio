@@ -66,16 +66,26 @@ const Second = 'h2'; // certifications shares the education page, which already 
 
   {id === 'education' && (
     <div>
-      <p>{t('Bachelor’s degree in Computer Systems, Durango Institute of Technology', 'Ingeniería en Sistemas Computacionales, Instituto Tecnológico de Durango')}</p>
-      <p class="muted">{t('Spanish (native), English (B2)', 'Español (nativo), inglés (B2)')}</p>
+      <ul class="cards">
+        <li>
+          <Item class="name">{t('Bachelor’s Degree in Computer Systems', 'Ingeniería en Sistemas Computacionales')}</Item>
+          <p class="muted">{t('Durango Institute of Technology', 'Instituto Tecnológico de Durango')}</p>
+        </li>
+      </ul>
+      <Item class="sub">{t('Languages', 'Idiomas')}</Item>
+      <ul class="pills">
+        <li>{t('Spanish (native)', 'Español (nativo)')}</li>
+        <li>{t('English (B2)', 'Inglés (B2)')}</li>
+      </ul>
     </div>
   )}
 </section>
 
-{id === 'education' && certifications.length > 0 && (
+{id === 'education' && (
   <section>
     <Second class="title"><Icon name="awards" /><span>{t('Certifications', 'Certificados')}</span></Second>
     <div>
+      {certifications.length === 0 && <p class="muted">{t('Certifications coming soon.', 'Próximamente agregaré mis certificados.')}</p>}
       {certifications.map((c) => (
         <article>
           <div class="head"><h3>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</h3><span>{c.issuer}, {c.year}</span></div>
@@ -96,6 +106,8 @@ const Second = 'h2'; // certifications shares the education page, which already 
   .cards > li { border: 1px solid var(--edge); border-radius: 10px; padding: 1rem 1.25rem 1.25rem; background: var(--surface); }
   .name { font: 400 1.75rem/1.1 'Jersey 15', system-ui, sans-serif; margin-bottom: .25rem; }
   .cards p { margin-bottom: .75rem; }
+  .cards p:last-child { margin-bottom: 0; }
+  .sub { font-size: 1rem; margin: 1.25rem 0 .5rem; }
   dd { margin-top: .35rem; }
   .pills { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; font-size: .85rem; }
   .pills li { border: 1px solid var(--edge); border-radius: 99px; padding: .15rem .75rem; background: var(--surface); }
